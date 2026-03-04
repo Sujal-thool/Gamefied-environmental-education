@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import axios from '../config/axios';
 import { useAuth } from '../contexts/AuthContext';
+import { API_BASE_URL } from '../config/constants';
 
 const Tasks = () => {
   const { user } = useAuth();
@@ -275,7 +276,7 @@ const Tasks = () => {
 
                   {task.resourceFile && (
                     <a
-                      href={`http://localhost:5001/${task.resourceFile.path}`}
+                      href={`${API_BASE_URL}/${task.resourceFile.path}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1 mb-4"

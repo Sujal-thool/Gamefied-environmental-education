@@ -8,7 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://gamified-education-app-sih-main.onrender.com',
+        target: 'http://localhost:5001',
         changeOrigin: true,
         secure: false,
       }

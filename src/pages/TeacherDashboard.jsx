@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from '../config/axios';
 import { useAuth } from '../contexts/AuthContext';
+import { API_BASE_URL } from '../config/constants';
 
 const TeacherDashboard = () => {
   const { user } = useAuth();
@@ -369,7 +370,7 @@ const TeacherDashboard = () => {
                       {submission.file && (
                         <div className="mb-3">
                           <a
-                            href={`http://localhost:5001/${submission.file.path}`}
+                            href={`${API_BASE_URL}/${submission.file.path}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-600 hover:underline text-sm flex items-center gap-1"
