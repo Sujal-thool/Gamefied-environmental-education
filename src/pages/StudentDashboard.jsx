@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from '../config/axios';
 import { useAuth } from '../contexts/AuthContext';
+import Chatbot from '../components/Chatbot';
 
 const StudentDashboard = () => {
   const { user } = useAuth();
@@ -375,7 +376,7 @@ const StudentDashboard = () => {
             <h3 className="card-title">📺 Video Modules</h3>
           </div>
           <div className="card-body">
-            <div className="grid grid-3 gap-4">
+            <div className="flex flex-wrap gap-6">
               {modules.length === 0 ? (
                 <p className="text-gray-500 col-span-3 text-center">No video modules available.</p>
               ) : (
@@ -384,20 +385,20 @@ const StudentDashboard = () => {
                   const isPlaying = playingVideo === module._id;
 
                   return (
-                    <div key={module._id} className="border rounded overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                      <div className="aspect-w-16 aspect-h-9 bg-gray-200 relative group">
+                    <div key={module._id} className="border rounded overflow-hidden shadow-sm hover:shadow-md transition-shadow" style={{ flex: '1 1 320px', maxWidth: '560px' }}>
+                      <div className="bg-gray-200 relative group" style={{ aspectRatio: '16/9' }}>
                         {isPlaying ? (
                           <iframe
                             src={getEmbedUrl(module.videoUrl)}
                             title={module.title}
-                            className="w-full h-48 object-cover"
+                            className="w-full h-full object-cover"
                             allowFullScreen
                             frameBorder="0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           ></iframe>
                         ) : (
                           <div
-                            className="w-full h-48 cursor-pointer relative"
+                            className="w-full h-full cursor-pointer relative"
                             onClick={() => setPlayingVideo(module._id)}
                           >
                             <img
@@ -496,6 +497,7 @@ const StudentDashboard = () => {
           </div>
         </div>
       </div>
+      <Chatbot />
     </div>
   );
 };

@@ -72,6 +72,17 @@ const Users = () => {
     }
   };
 
+  const handleApproveUser = async (userId) => {
+    try {
+      await axios.put(`/api/users/${userId}/approve`);
+      fetchUsers(); // Refresh data
+      alert('User approved successfully');
+    } catch (error) {
+      console.error('Error approving user:', error);
+      alert('Error approving user');
+    }
+  };
+
   const filteredUsers = users.filter(userItem => {
     if (filter === 'all') return true;
     if (filter === 'students') return userItem.role === 'student';
@@ -205,14 +216,26 @@ const Users = () => {
                           <span className="badge badge-success">{userItem.points || 0} pts</span>
                         </td>
                         <td>
-                          <span className={`badge ${userItem.isActive !== false ? 'badge-success' : 'badge-danger'}`}>
-                            {userItem.isActive !== false ? 'Active' : 'Inactive'}
-                          </span>
+                          {userItem.isApproved === false ? (
+                            <span className="badge badge-warning">Pending</span>
+                          ) : (
+                            <span className={`badge ${userItem.isActive !== false ? 'badge-success' : 'badge-danger'}`}>
+                              {userItem.isActive !== false ? 'Active' : 'Inactive'}
+                            </span>
+                          )}
                         </td>
                         <td>{userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString() : 'N/A'}</td>
                         {user?.role === 'admin' && (
                           <td>
                             <div className="flex gap-2">
+                              {userItem.isApproved === false && (
+                                <button
+                                  onClick={() => handleApproveUser(userItem.id || userItem._id)}
+                                  className="btn btn-success btn-sm"
+                                >
+                                  Approve
+                                </button>
+                              )}
                               <button
                                 onClick={() => handleDeleteUser(userItem.id || userItem._id)}
                                 className="btn btn-danger btn-sm"

@@ -3,7 +3,7 @@ import axios from '../config/axios';
 import { useAuth } from '../contexts/AuthContext';
 
 const LearningModules = () => {
-    const { user } = useAuth();
+    const { user, refreshUser } = useAuth();
     const [modules, setModules] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showAddModal, setShowAddModal] = useState(false);
@@ -58,6 +58,23 @@ const LearningModules = () => {
     };
 
     const [playingVideo, setPlayingVideo] = useState(null);
+    const [completingId, setCompletingId] = useState(null);
+
+    const handleCompleteModule = async (id) => {
+        try {
+            setCompletingId(id);
+            const response = await axios.post(`/api/modules/${id}/complete`);
+            if (response.data.success) {
+                alert(response.data.message);
+                await refreshUser(); // refresh user data to get updated points and completed modules
+            }
+        } catch (error) {
+            console.error('Error completing module:', error);
+            alert(error.response?.data?.message || 'Error completing module');
+        } finally {
+            setCompletingId(null);
+        }
+    };
 
     const getVideoId = (url) => {
         if (!url) return null;
@@ -100,7 +117,7 @@ const LearningModules = () => {
                     </div>
                 </div>
 
-                <div className="grid grid-3">
+                <div className="flex flex-wrap gap-6">
                     {modules.length === 0 ? (
                         <div className="col-span-3 text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
                             <div className="text-4xl mb-4">🎬</div>
@@ -113,20 +130,20 @@ const LearningModules = () => {
                             const isPlaying = playingVideo === module._id;
 
                             return (
-                                <div key={module._id} className="card hover:shadow-lg transition-all duration-300 flex flex-col h-full overflow-hidden">
-                                    <div className="aspect-w-16 aspect-h-9 bg-gray-900 relative group">
+                                <div key={module._id} className="card hover:shadow-lg transition-all duration-300 flex flex-col h-full overflow-hidden" style={{ flex: '1 1 320px', maxWidth: '560px' }}>
+                                    <div className="bg-gray-900 relative group" style={{ aspectRatio: '16/9' }}>
                                         {isPlaying ? (
                                             <iframe
                                                 src={getEmbedUrl(module.videoUrl)}
                                                 title={module.title}
-                                                className="w-full h-48 object-cover"
+                                                className="w-full h-full object-cover"
                                                 allowFullScreen
                                                 frameBorder="0"
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                             ></iframe>
                                         ) : (
                                             <div
-                                                className="w-full h-48 cursor-pointer relative"
+                                                className="w-full h-full cursor-pointer relative"
                                                 onClick={() => setPlayingVideo(module._id)}
                                             >
                                                 <img
@@ -175,9 +192,27 @@ const LearningModules = () => {
                                             {module.description}
                                         </p>
 
-                                        <div className="pt-3 border-t border-gray-100 flex items-center gap-2 text-xs text-gray-500">
-                                            <span>🎥</span>
-                                            <span>Watch to learn more</span>
+                                        <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2 text-xs text-gray-500">
+                                            <div className="flex items-center gap-2">
+                                                <span>🎥</span>
+                                                <span>Watch to learn more</span>
+                                            </div>
+                                            {user?.role === 'student' && (
+                                                user?.completedModules?.includes(module._id) ? (
+                                                    <span className="text-green-600 font-bold flex items-center gap-1">✓ Claimed</span>
+                                                ) : (
+                                                    <button 
+                                                        className="btn btn-sm btn-primary py-1 px-3 text-xs" 
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleCompleteModule(module._id);
+                                                        }}
+                                                        disabled={completingId === module._id}
+                                                    >
+                                                        {completingId === module._id ? 'Claiming...' : 'Claim 20 Pts'}
+                                                    </button>
+                                                )
+                                            )}
                                         </div>
                                     </div>
                                 </div>
